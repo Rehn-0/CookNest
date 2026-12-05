@@ -8,7 +8,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-
 // Sample data (will be replaced by a real database later)
 const recipes = [
   { id: 1, title: 'Chicken Biryani', category: 'Dinner', difficulty: 'Hard', cookTime: 90 },

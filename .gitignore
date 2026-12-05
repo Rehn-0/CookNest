@@ -12,3 +12,5 @@ node_modules/
 .flutter-plugins
 .flutter-plugins-dependencies
 flutter_application_1/build/
+# Widget Preview related
+.widget_preview/

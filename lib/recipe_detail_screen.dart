@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import 'comments_section.dart';
+import 'like_buttons.dart';
+
 import 'recipe.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
@@ -102,6 +105,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
           ).animate().fadeIn(delay: 300.ms, duration: 600.ms),
+          const SizedBox(height: 16),
+          LikeButtons(recipeId: r.id),
           const SizedBox(height: 24),
           const Text(
             'Rate this recipe',
@@ -172,6 +177,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 24),
+          CommentsSection(recipeId: r.id),
         ],
       ),
     );
