@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import 'rating_section.dart';
+
 import 'comments_section.dart';
 import 'like_buttons.dart';
 
@@ -108,21 +110,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           const SizedBox(height: 16),
           LikeButtons(recipeId: r.id),
           const SizedBox(height: 24),
-          const Text(
-            'Rate this recipe',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          RatingBar.builder(
-            initialRating: _rating,
-            minRating: 1,
-            allowHalfRating: true,
-            itemCount: 5,
-            itemBuilder: (context, _) =>
-                const Icon(Icons.star, color: Colors.amber),
-            onRatingUpdate: (v) => setState(() => _rating = v),
-          ),
-          Text(_rating == 0 ? 'Not rated yet' : 'Your rating: $_rating / 5'),
+          RatingSection(recipeId: r.id),
           const SizedBox(height: 24),
           const Text(
             'Plan to cook on',
