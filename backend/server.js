@@ -82,6 +82,52 @@ const root = {
 
 app.all('/graphql', createHandler({ schema, rootValue: root }));
 
+// ---------- Generative AI: POST /suggest ----------
+app.post('/suggest', async (req, res) => {
+  const ingredients = String((req.body && req.body.ingredients) || '').trim();
+  if (!ingredients) {
+    return res.status(400).json({ error: 'Please send some ingredients.' });
+  }
+  if (ingredients.length > 300) {
+    return res.status(400).json({ error: 'Ingredient list is too long.' });
+  }
+
+  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const prompt =
+    'You are a friendly cooking assistant. Suggest one simple recipe that uses ' +
+    'mainly these ingredients: ' + ingredients + '. ' +
+    'Reply in plain text with a title, a short ingredient list and 4 to 6 short ' +
+    'steps. Keep it under 150 words.';
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': process.env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      }
+    );
+    const data = await response.json();
+    if (!response.ok) {
+      return res
+        .status(502)
+        .json({ error: (data.error && data.error.message) || 'AI request failed' });
+    }
+    const parts =
+      (data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts) ||
+      [];
+    res.json({ suggestion: parts.map((p) => p.text || '').join('') });
+  } catch (e) {
+    res.status(502).json({ error: 'Could not reach the AI service.' });
+  }
+}); 
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`CookNest API running on http://localhost:${PORT}`);

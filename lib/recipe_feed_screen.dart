@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'ai_suggest_screen.dart';
 import 'phone_verify_screen.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -124,6 +125,13 @@ class _RecipeFeedScreenState extends State<RecipeFeedScreen> {
       appBar: AppBar(
         title: const Text('CookNest'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AiSuggestScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.phone_android),
             onPressed: () => Navigator.push(

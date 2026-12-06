@@ -14,3 +14,4 @@ node_modules/
 flutter_application_1/build/
 # Widget Preview related
 .widget_preview/
+.env
