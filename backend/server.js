@@ -91,8 +91,7 @@ app.post('/suggest', async (req, res) => {
   if (ingredients.length > 300) {
     return res.status(400).json({ error: 'Ingredient list is too long.' });
   }
-
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const prompt =
     'You are a friendly cooking assistant. Suggest one simple recipe that uses ' +
     'mainly these ingredients: ' + ingredients + '. ' +

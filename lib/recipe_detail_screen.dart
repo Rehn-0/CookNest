@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'rating_section.dart';
-
+import 'rating_section.dart';
+import 'report_service.dart';
 import 'comments_section.dart';
 import 'like_buttons.dart';
 
@@ -26,8 +28,32 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   static const videoId = 'aqz-KE-bpKQ';
   static const storeLocation = LatLng(22.3569, 91.7832);
 
-  double _rating = 0;
   DateTime? _cookDate;
+  DocumentReference<Map<String, dynamic>>? get _planDoc {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('meal_plan')
+        .doc('${widget.recipe.id}');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlan();
+  }
+
+  Future<void> _loadPlan() async {
+    try {
+      final snap = await _planDoc?.get();
+      final ts = snap?.data()?['date'];
+      if (ts is Timestamp && mounted) {
+        setState(() => _cookDate = ts.toDate());
+      }
+    } catch (_) {}
+  }
 
   void _openVideo() {
     final controller = YoutubePlayerController.fromVideoId(
@@ -55,20 +81,60 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final saved = _cookDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _cookDate ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: (saved != null && !saved.isBefore(today)) ? saved : today,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
     );
-    if (picked != null) setState(() => _cookDate = picked);
+    if (picked == null) return;
+    setState(() => _cookDate = picked);
+    try {
+      await _planDoc?.set({
+        'recipeId': widget.recipe.id,
+        'title': widget.recipe.title,
+        'date': Timestamp.fromDate(picked),
+        'savedAt': FieldValue.serverTimestamp(),
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Planned for ${DateFormat.yMMMMd().format(picked)}'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not save date: $e')));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
     return Scaffold(
-      appBar: AppBar(title: Text(r.title)),
+      appBar: AppBar(
+        title: Text(r.title),
+        actions: [
+          IconButton(
+            tooltip: 'Export PDF report',
+            icon: const Icon(Icons.picture_as_pdf),
+            onPressed: () async {
+              try {
+                await ReportService.exportRecipeReport(r);
+              } catch (e) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Could not create report: $e')),
+                );
+              }
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

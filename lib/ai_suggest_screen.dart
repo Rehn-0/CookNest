@@ -50,11 +50,15 @@ class _AiSuggestScreenState extends State<AiSuggestScreen> {
       if (res.statusCode == 200) {
         setState(() => _suggestion = body['suggestion'] as String?);
       } else {
-        setState(() => _error = (body['error'] ?? 'Something went wrong').toString());
+        setState(
+          () => _error = (body['error'] ?? 'Something went wrong').toString(),
+        );
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Could not reach the server. Is the backend running?');
+      setState(
+        () => _error = 'Could not reach the server. Is the backend running?',
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -93,7 +97,9 @@ class _AiSuggestScreenState extends State<AiSuggestScreen> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: SelectableText(_suggestion!),
+                child: SelectableText(
+                  _suggestion!.replaceAll('**', '').replaceAll('* ', '• '),
+                ),
               ),
             ),
         ],
